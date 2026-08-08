@@ -38,9 +38,25 @@ app.MapGet("/generate-email", async () =>
 		}
 	};
 
-	string htmlContent = await templateEngine.RenderAsync("EmailTemplateGenerator.Views.EmailTemplates.OrderConfirmation", model);
+	var assembly = typeof(OrderConfirmationModel).Assembly;
+	string resourceName = "EmailTemplateGenerator.Views.EmailTemplates.OrderConfirmation.cshtml"; 
 
-	return Results.Content(htmlContent, "text/html", System.Text.Encoding.UTF8);
+	using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+	using (StreamReader reader = new StreamReader(stream))
+	{
+		string templateContent = await reader.ReadToEndAsync();
+
+		string htmlContent = templateContent
+			.Replace("@Model.CustomerName", model.CustomerName)
+			.Replace("@Model.OrderId", model.OrderId)
+			.Replace("@Model.Total", model.Total)
+			.Replace("Товар 1", model.Items[0].Name)
+			.Replace("500 руб.", model.Items[0].Price)
+			.Replace("Товар 2", model.Items[1].Name)
+			.Replace("1000 руб.", model.Items[1].Price);
+
+		return Results.Content(htmlContent, "text/html", System.Text.Encoding.UTF8);
+	}
 });
 
 app.Run();
