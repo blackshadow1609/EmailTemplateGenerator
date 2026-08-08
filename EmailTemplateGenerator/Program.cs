@@ -39,23 +39,34 @@ app.MapGet("/generate-email", async () =>
 	};
 
 	var assembly = typeof(OrderConfirmationModel).Assembly;
-	string resourceName = "EmailTemplateGenerator.Views.EmailTemplates.OrderConfirmation.cshtml"; 
+	string resourceName = "EmailTemplateGenerator.Views.EmailTemplates.OrderConfirmation.cshtml";
 
 	using (Stream stream = assembly.GetManifestResourceStream(resourceName))
-	using (StreamReader reader = new StreamReader(stream))
 	{
-		string templateContent = await reader.ReadToEndAsync();
+		if (stream == null)
+		{
+			return Results.Content($"<h1>ОШИБКА: Ресурс '{resourceName}' не найден в сборке!</h1>", "text/html", System.Text.Encoding.UTF8);
+		}
 
-		string htmlContent = templateContent
-			.Replace("@Model.CustomerName", model.CustomerName)
-			.Replace("@Model.OrderId", model.OrderId)
-			.Replace("@Model.Total", model.Total)
-			.Replace("Товар 1", model.Items[0].Name)
-			.Replace("500 руб.", model.Items[0].Price)
-			.Replace("Товар 2", model.Items[1].Name)
-			.Replace("1000 руб.", model.Items[1].Price);
+		using (StreamReader reader = new StreamReader(stream))
+		{
+			string templateContent = await reader.ReadToEndAsync();
 
-		return Results.Content(htmlContent, "text/html", System.Text.Encoding.UTF8);
+			string htmlContent = templateContent
+				.Replace("{CustomerName}", model.CustomerName)
+				.Replace("{OrderId}", model.OrderId)
+				.Replace("{Total}", model.Total);
+
+			string itemsHtml = "";
+			foreach (var item in model.Items)
+			{
+				itemsHtml += $"<tr><td class='item'>{item.Name}</td><td class='item' style='text-align: right;'>{item.Price}</td></tr>";
+			}
+			
+			htmlContent = htmlContent.Replace("{ItemsList}", itemsHtml);
+
+			return Results.Content(htmlContent, "text/html", System.Text.Encoding.UTF8);
+		}
 	}
 });
 
