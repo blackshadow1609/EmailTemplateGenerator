@@ -1,0 +1,75 @@
+﻿@model EmailTemplateGenerator.Models.OrderConfirmationModel
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Arial, sans-serif;
+                background-color: #f4f4f4;
+            }
+
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #ffffff;
+            }
+
+            .header {
+                background-color: #007bff;
+                color: white;
+                padding: 20px;
+                text-align: center;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .item {
+                padding: 8px;
+                border-bottom: 1px solid #eee;
+            }
+
+            .total {
+                font-weight: bold;
+                font-size: 18px;
+                margin-top: 20px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Подтверждение заказа</h1>
+        </div>
+        <div class="content">
+            <h2>Здравствуйте, @Model.CustomerName!</h2>
+            <p>Ваш заказ №@Model.OrderId подтвержден.</p>
+
+            <h3>Состав заказа:</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="item">@item.Name</td>
+                        <td class="item" style="text-align: right;">@item.Price</td>
+                    </tr>
+                }
+            </table>
+
+            <div class="total">
+                <p><strong>Итого:</strong> @Model.Total</p>
+            </div>
+
+            <p style="margin-top: 30px; color: #666; font-size: 12px;">
+                Спасибо за ваш заказ!
+            </p>
+        </div>
+    </div>
+</body>
+</html>
