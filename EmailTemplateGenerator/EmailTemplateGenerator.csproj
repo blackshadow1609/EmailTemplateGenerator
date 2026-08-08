@@ -7,6 +7,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Content Remove="Views\EmailTemplates\OrderConfirmation.cshtml" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="Views\EmailTemplates\OrderConfirmation.cshtml" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Plinth.Templating" Version="1.0.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
 	</ItemGroup>

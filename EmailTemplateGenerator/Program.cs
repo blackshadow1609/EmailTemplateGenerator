@@ -1,14 +1,16 @@
 using Plinth.Templating;
 using EmailTemplateGenerator.Models;
 using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+var templateEngine = new TemplateEngineBuilder()
+	.AddTemplateAssembly(typeof(OrderConfirmationModel).Assembly, new[] { "Views/EmailTemplates" })
+	.Build();
 
 var app = builder.Build();
 
@@ -36,13 +38,9 @@ app.MapGet("/generate-email", async () =>
 		}
 	};
 
-	var engine = new TemplateEngineBuilder()
-		.AddTemplateAssembly(typeof(OrderConfirmationModel).Assembly, new[] { "Views/EmailTemplates" })
-		.Build();
+	string htmlContent = await templateEngine.RenderAsync("EmailTemplateGenerator.Views.EmailTemplates.OrderConfirmation", model);
 
-	string htmlContent = await engine.RenderAsync("OrderConfirmation", model);
-
-	return Results.Content(htmlContent, "text/html");
+	return Results.Content(htmlContent, "text/html", System.Text.Encoding.UTF8);
 });
 
 app.Run();
